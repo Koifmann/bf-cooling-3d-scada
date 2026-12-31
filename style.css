@@ -1,0 +1,339 @@
+/* SCADA 3D Переглядач ДП — сучасний інженерний стиль із високою читабельністю */
+:root {
+  --bg-app: #0c1220;
+  --bg-panel: #131c2e;
+  --bg-card: #1a263d;
+  --bg-input: #0e1626;
+  --border: #2a3b59;
+  --text: #e6edf7;
+  --text-dim: #92a4c0;
+  --accent: #38bdf8;
+  --accent-strong: #0284c7;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --crit: #ef4444;
+  --purple: #c084fc;
+  --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Consolas", "Cascadia Code", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg-app);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+/* Верхня панель SCADA */
+.topbar {
+  height: 44px;
+  background: linear-gradient(90deg, #0f1b33 0%, #162440 100%);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  gap: 8px;
+}
+.brand {
+  display: flex; align-items: center; gap: 7px;
+  font-weight: 700; font-size: 13.5px; color: #f8fafc; white-space: nowrap;
+}
+.brand-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--ok); box-shadow: 0 0 8px var(--ok);
+}
+.nav-tabs {
+  display: flex; gap: 4px; flex-wrap: nowrap;
+}
+.nav-btn {
+  background: var(--bg-card);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.nav-btn:hover { color: #fff; border-color: var(--accent); }
+.nav-btn.active {
+  background: var(--accent-strong);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+
+.status-clock {
+  display: flex; align-items: center; gap: 7px; white-space: nowrap;
+}
+.clock-box {
+  font-family: var(--font-mono);
+  font-size: 13.5px; font-weight: 700;
+  color: #38bdf8;
+  background: #08101e;
+  border: 1px solid #26426d;
+  padding: 3px 8px; border-radius: 4px;
+}
+.badge {
+  padding: 3px 7px; border-radius: 4px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.2px;
+}
+.badge-fb { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.45); }
+.badge-other { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+.badge-stop { background: rgba(148,163,184,0.2); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.4); }
+.badge-crit { background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid #ef4444; }
+.badge-warn { background: rgba(249,115,22,0.24); color: #fdba74; border: 1px solid #f97316; }
+.badge-ok { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid #22c55e; }
+
+/* Основна робоча область */
+.main-wrap {
+  height: calc(100vh - 44px - 70px);
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+.tab-pane {
+  display: none;
+  width: 100%; height: 100%;
+  padding: 8px;
+  overflow: hidden;
+}
+.tab-pane.active { display: flex; }
+
+/* Головний екран 3D: ліворуч 3D сцена, праворуч SCADA панель */
+#tab-3d { gap: 8px; }
+.left-3d-col {
+  flex: 1 1 64%;
+  display: flex; flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+}
+.right-scada-col {
+  flex: 0 0 36%;
+  max-width: 520px; min-width: 340px;
+  display: flex; flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+/* Панель керування 3D над сценою */
+.controls-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 5px 8px;
+  background: #10192b;
+  border-bottom: 1px solid var(--border);
+}
+.ctrl-group {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 7px;
+}
+.ctrl-group label { font-size: 11.5px; color: var(--text-dim); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.ctrl-group select, .ctrl-group input[type="number"] {
+  background: var(--bg-input); color: #fff;
+  border: 1px solid #354b70; border-radius: 3px;
+  padding: 2px 6px; font-size: 12px; font-family: var(--font-ui);
+}
+.small-btn {
+  background: #1e3152; color: #e2e8f0;
+  border: 1px solid #385585; border-radius: 4px;
+  padding: 3px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.small-btn:hover { background: #27416c; border-color: var(--accent); }
+.small-btn.active { background: var(--accent-strong); color: #fff; border-color: var(--accent); }
+
+/* 3D контейнер */
+.viewport-wrap {
+  flex: 1 1 auto;
+  position: relative;
+  background: radial-gradient(circle at 50% 42%, #13213c 0%, #070d19 100%);
+  overflow: hidden;
+}
+#three-container { width: 100%; height: 100%; cursor: grab; }
+#three-container:active { cursor: grabbing; }
+
+.overlay-hint {
+  position: absolute; top: 8px; left: 10px;
+  background: rgba(10, 17, 30, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 5px 9px; border-radius: 4px;
+  font-size: 11.5px; color: #cbd5e1; pointer-events: none;
+}
+.overlay-legend-err {
+  position: absolute; bottom: 8px; right: 10px;
+  background: rgba(10, 17, 30, 0.84);
+  border: 1px solid var(--border);
+  padding: 5px 9px; border-radius: 4px;
+  font-size: 11px; color: #cbd5e1;
+  display: flex; flex-direction: column; gap: 3px;
+  pointer-events: none;
+}
+.leg-row { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; border: 1px solid rgba(255,255,255,0.25); }
+
+/* Живий тултіп наведення в 3D */
+.tooltip-3d {
+  position: absolute; display: none;
+  background: rgba(9, 15, 28, 0.95);
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 7px 10px;
+  font-size: 12px; line-height: 1.4;
+  color: #f8fafc;
+  pointer-events: none;
+  z-index: 20;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  min-width: 215px;
+}
+.tooltip-3d .tt-title { font-weight: 700; color: #38bdf8; margin-bottom: 3px; border-bottom: 1px solid #263959; padding-bottom: 2px; }
+.tooltip-3d .tt-grid { display: grid; grid-template-columns: auto auto; gap: 2px 10px; font-family: var(--font-mono); font-size: 11.5px; }
+
+/* Колірна шкала внизу 3D вікна */
+.colorbar-wrap {
+  height: 36px;
+  background: #0d1626;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 12px;
+}
+.cb-label { font-size: 11.5px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+.cb-bar-box { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.cb-gradient {
+  height: 12px; width: 100%; border-radius: 3px; border: 1px solid #354b70;
+  background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 25%, #22c55e 50%, #eab308 75%, #dc2626 100%);
+}
+.cb-ticks {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim);
+}
+
+/* Права SCADA панель */
+.scada-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.scada-card-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; font-weight: 700; color: #93c5fd;
+  border-bottom: 1px solid #22324d; padding-bottom: 2px;
+}
+.canvas-box { width: 100%; position: relative; }
+.canvas-box canvas { width: 100%; display: block; border-radius: 3px; background: #0a111f; }
+#cv-perif { height: 92px; }
+#cv-tuyeres { height: 92px; }
+#cv-zones-mini { height: 88px; }
+
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+}
+.kpi-item {
+  background: #0d1628; border: 1px solid #22324d; border-radius: 4px;
+  padding: 3px 5px;
+}
+.kpi-k { font-size: 10px; color: var(--text-dim); }
+.kpi-v { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: #f8fafc; }
+
+.alarms-list {
+  flex: 1 1 auto; min-height: 70px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 3px;
+  font-size: 11px;
+}
+.alarm-row {
+  padding: 3px 6px; border-radius: 3px;
+  display: flex; justify-content: space-between; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px;
+}
+.alarm-crit { background: rgba(239,68,68,0.18); border-left: 3px solid #ef4444; color: #fecaca; }
+.alarm-warn { background: rgba(245,158,11,0.16); border-left: 3px solid #f59e0b; color: #fde68a; }
+.alarm-info { background: rgba(56,189,248,0.14); border-left: 3px solid #38bdf8; color: #bae6fd; }
+.alarm-ok { background: rgba(34,197,94,0.14); border-left: 3px solid #22c55e; color: #bbf7d0; }
+
+/* Нижня панель таймлайну */
+.timeline-bar {
+  height: 70px;
+  background: #0f192d;
+  border-top: 1px solid var(--border);
+  padding: 5px 12px;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+}
+.tl-row-top {
+  display: flex; align-items: center; gap: 8px;
+}
+.tl-slider-wrap { flex: 1; display: flex; align-items: center; gap: 8px; }
+#time-slider { flex: 1; accent-color: #38bdf8; cursor: pointer; }
+.tl-row-bot {
+  display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+}
+.bm-btn {
+  background: #182742; color: #cbd5e1;
+  border: 1px solid #2d446b; border-radius: 4px;
+  padding: 2px 8px; font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.bm-btn:hover { border-color: var(--accent); color: #fff; background: #1f3356; }
+
+/* Інші вкладки (Перерізи, Рентген, Тренди, Випуски, Таблиці) */
+.full-col {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; gap: 8px;
+  overflow: hidden;
+}
+.split-row {
+  flex: 1; display: flex; gap: 8px; min-height: 0; overflow: hidden;
+}
+.panel-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 6px;
+  min-width: 0; min-height: 0;
+}
+
+/* Таблиці даних */
+.table-scroll {
+  flex: 1; overflow: auto;
+  border: 1px solid #233350; border-radius: 4px;
+  background: #0a111f;
+}
+table.scada-tbl {
+  width: 100%; border-collapse: collapse;
+  font-family: var(--font-mono); font-size: 11.5px;
+}
+table.scada-tbl th {
+  position: sticky; top: 0; z-index: 2;
+  background: #172540; color: #93c5fd;
+  padding: 5px 6px; border: 1px solid #263959;
+  text-align: center; white-space: nowrap;
+}
+table.scada-tbl td {
+  padding: 3px 6px; border: 1px solid #1c2a44;
+  text-align: right; white-space: nowrap;
+}
+table.scada-tbl tr:hover td { background: rgba(56, 189, 248, 0.12); cursor: pointer; }
+table.scada-tbl tr.row-selected td { background: rgba(56, 189, 248, 0.25); }
+.cell-nan { color: #64748b; background: rgba(100,116,139,0.12); }
+.cell-neg { color: #f472b6; background: rgba(244,114,182,0.18); font-weight: 700; }
+.cell-hi1 { color: #fbbf24; background: rgba(245,158,11,0.18); font-weight: 700; }
+.cell-hi2 { color: #fca5a5; background: rgba(239,68,68,0.28); font-weight: 700; }
+.cell-err { color: #e879f9; background: rgba(192,132,252,0.28); font-weight: 700; }
+
+/* Зручні скроли */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #0c1322; }
+::-webkit-scrollbar-thumb { background: #2d4266; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3b5888; }
